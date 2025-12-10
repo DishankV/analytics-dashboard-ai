@@ -1,5 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.routes import auth  # Import auth router
+from app.database import engine, Base
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="AI Analytics Dashboard API",
@@ -10,11 +15,13 @@ app = FastAPI(
 # CORS Configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Frontend URL
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Include authentication routes
+app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 
 @app.get("/")
 async def root():
@@ -23,10 +30,3 @@ async def root():
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
-
-# Will add routes here later
-# from app.routes import auth, analytics, ml, conversation
-# app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
-# app.include_router(analytics.router, prefix="/api/analytics", tags=["Analytics"])
-# app.include_router(ml.router, prefix="/api/ml", tags=["Machine Learning"])
-# app.include_router(conversation.router, prefix="/api/conversation", tags=["AI Conversation"])
